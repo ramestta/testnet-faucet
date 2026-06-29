@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramestta Pingaksha Testnet Faucet — Developer Resources</title>
+<meta name="description" content="Get test RAMA tokens on the Ramestta Pingaksha testnet (chain ID 1371). Complete developer resources, RPC URLs, contract addresses, and one-click MetaMask integration.">
+<style>
+:root {
+  --bg: #0a0b10;
+  --card: #13151b;
+  --card-2: #181b22;
+  --border: #1f232c;
+  --text: #e6e9ef;
+  --muted: #8b93a3;
+  --dim: #5a6271;
+  --accent: #5b9eff;
+  --accent-2: #3b7dd8;
+  --gold: #c5a858;
+  --green: #4ade80;
+  --red: #f87171;
+  --orange: #fb923c;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(135deg, #0a0b10 0%, #0f1118 100%);
+  color: var(--text);
+  margin: 0;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+.wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.brand-mark { font-size: 28px; }
+h1 { font-size: 28px; margin: 0; color: #fff; font-weight: 700; letter-spacing: -0.5px; }
+.tagline { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+
+.grid { display: grid; gap: 20px; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .grid { grid-template-columns: 1.2fr 1fr; } }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+}
+.card h2 { font-size: 16px; margin: 0 0 16px; color: #fff; font-weight: 600; }
+.card h3 { font-size: 13px; margin: 16px 0 8px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Claim form */
+.claim-card { background: linear-gradient(135deg, #13151b 0%, #181b25 100%); }
+.input-row { margin: 16px 0; }
+label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+input[type=text] {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+}
+input[type=text]:focus { outline: none; border-color: var(--accent); }
+button.primary {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+button.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(91,158,255,0.3); }
+button.primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.status { padding: 14px; border-radius: 12px; margin-top: 16px; font-size: 14px; display: none; }
+.status.show { display: block; }
+.status.ok { background: #0f2a1c; color: var(--green); border: 1px solid #1a4d2e; }
+.status.err { background: #2a0e0e; color: var(--red); border: 1px solid #4d1313; }
+.status.warn { background: #2a1a0e; color: var(--orange); border: 1px solid #4d2e13; }
+
+/* Pool stats */
+.pool { background: var(--card-2); border-radius: 12px; padding: 14px; margin-top: 16px; display: flex; justify-content: space-between; font-size: 13px; }
+.pool .l { color: var(--muted); }
+.pool .v { color: var(--text); font-weight: 600; }
+
+/* Info table */
+.info-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.info-row:last-child { border-bottom: none; }
+.info-row .k { color: var(--muted); min-width: 110px; }
+.info-row .v {
+  color: var(--text);
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  flex: 1;
+  word-break: break-all;
+}
+.info-row .copy {
+  cursor: pointer;
+  color: var(--dim);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  background: transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.info-row .copy:hover { color: var(--accent); border-color: var(--accent); }
+.info-row .copy.copied { color: var(--green); border-color: var(--green); }
+
+/* Action buttons */
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.actions a, .actions button.sec {
+  flex: 1;
+  text-align: center;
+  padding: 10px 14px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  min-width: 120px;
+}
+.actions a:hover, .actions button.sec:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Footer */
+.foot { margin-top: 32px; padding: 24px; background: var(--card); border-radius: 16px; border: 1px solid var(--border); }
+.foot h3 { color: var(--gold); margin-top: 0; }
+.foot ul { margin: 8px 0; padding-left: 20px; color: var(--muted); font-size: 13px; }
+.foot li { margin: 4px 0; }
+.foot a { color: var(--accent); }
+.warn-banner { background: #2a1a0e; border: 1px solid #5a3a1f; border-radius: 10px; padding: 12px 16px; color: var(--orange); font-size: 13px; margin-top: 16px; }
+.disclaimer { color: var(--dim); font-size: 11px; margin-top: 24px; text-align: center; }
+</style>
+</head><body>
+<div class="wrap">
+
+  <div class="brand">
+    <span class="brand-mark">🚰</span>
+    <h1>Ramestta Pingaksha Testnet Faucet</h1>
+  </div>
+  <div class="tagline">Get test RAMA tokens for development on chain ID 1371. Free for everyone, 24h cooldown per address.</div>
+
+  <div class="grid">
+
+    <!-- LEFT: Claim form -->
+    <div class="card claim-card">
+      <h2>💧 Request Test Tokens</h2>
+      <form id="claim-form">
+        <div class="input-row">
+          <label>Your Pingaksha testnet wallet address</label>
+          <input id="addr" name="address" type="text" placeholder="0x..." pattern="0x[a-fA-F0-9]{40}" autocomplete="off" required>
+        </div>
+        <button type="submit" id="btn" class="primary">Send me RAMA</button>
+      </form>
+      <div class="status" id="status"></div>
+
+      <div class="pool">
+        <span class="l">Pool balance</span>
+        <span class="v" id="pool-bal">loading…</span>
+      </div>
+      <div class="pool">
+        <span class="l">Amount per claim</span>
+        <span class="v" id="pool-amt">loading…</span>
+      </div>
+      <div class="pool">
+        <span class="l">Cooldown</span>
+        <span class="v" id="pool-cd">loading…</span>
+      </div>
+
+      <div class="actions">
+        <button class="sec" id="add-network">Add to MetaMask</button>
+        <a href="https://pingaksha.ramascan.com" target="_blank">Block Explorer ↗</a>
+      </div>
+    </div>
+
+    <!-- RIGHT: Network info -->
+    <div class="card">
+      <h2>⚙️ Network Configuration</h2>
+
+      <div class="info-row">
+        <span class="k">Network</span>
+        <span class="v">Ramestta Pingaksha Testnet</span>
+      </div>
+      <div class="info-row">
+        <span class="k">Chain ID</span>
+        <span class="v" id="net-chain">1371</span>
+        <button class="copy" data-copy="1371">Copy</button>
+      </div>
+      <div class="info-row">
+        <span class="k">Currency</span>
+        <span class="v">RAMA (18 decimals)</span>
+      </div>
+      <div class="info-row">
+        <span class="k">RPC HTTP</span>
+        <span class="v" id="net-rpc">https://testnet.ramestta.com</span>
+        <button class="copy" data-copy="https://testnet.ramestta.com">Copy</button>
+      </div>
+      <div class="info-row">
+        <span class="k">RPC WSS</span>
+        <span class="v">wss://testnet-ws.ramestta.com</span>
+        <button class="copy" data-copy="wss://testnet-ws.ramestta.com">Copy</button>
+      </div>
+      <div class="info-row">
+        <span class="k">Explorer</span>
+        <span class="v">https://pingaksha.ramascan.com</span>
+        <button class="copy" data-copy="https://pingaksha.ramascan.com">Copy</button>
+      </div>
+      <div class="info-row">
+        <span class="k">Backend API</span>
+        <span class="v">https://testbackendapi.ramascan.com</span>
+        <button class="copy" data-copy="https://testbackendapi.ramascan.com">Copy</button>
+      </div>
+      <div class="info-row">
+        <span class="k">Parent chain</span>
+        <span class="v">Polygon Amoy (80002)</span>
+      </div>
+      <div class="info-row">
+        <span class="k">Faucet wallet</span>
+        <span class="v" id="net-faucet">loading…</span>
+        <button class="copy" id="copy-faucet">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Developer info / footer -->
+  <div class="foot">
+    <h3>📚 Developer Resources</h3>
+    <ul>
+      <li><b>Get test funds:</b> Use this faucet (10 RAMA per claim, 24h cooldown per address &amp; IP)</li>
+      <li><b>Deploy contracts:</b> Set RPC to <code>https://testnet.ramestta.com</code> in Hardhat / Foundry / Remix. Gas price = 0 (free txs)</li>
+      <li><b>Submit txs:</b> Sign locally with ethers.js / web3.js / viem. Standard EVM JSON-RPC (geth-compatible)</li>
+      <li><b>Verify contracts:</b> Use the explorer's verifier at <a href="https://pingaksha.ramascan.com">pingaksha.ramascan.com</a></li>
+      <li><b>Bridge to mainnet:</b> Pingaksha testnet ↔ Ramestta mainnet bridge under development</li>
+      <li><b>Documentation:</b> <a href="https://ramestta.com/docs" target="_blank">ramestta.com/docs</a></li>
+      <li><b>GitHub:</b> <a href="https://github.com/ramestta" target="_blank">github.com/ramestta</a> (bor, heimdall, blockscout, contracts)</li>
+      <li><b>Community / support:</b> Reach out via the official Ramestta channels</li>
+    </ul>
+
+    <h3 style="margin-top: 24px;">⚡ Quick Snippets</h3>
+    <div class="info-row" style="border:none; padding:6px 0;">
+      <span class="k">Hardhat config</span>
+      <span class="v">
+        <code style="font-size:11px;">
+          {url:"https://testnet.ramestta.com",chainId:1371,gasPrice:0}
+        </code>
+      </span>
+      <button class="copy" data-copy='{url:"https://testnet.ramestta.com",chainId:1371,gasPrice:0}'>Copy</button>
+    </div>
+
+    <h3 style="margin-top: 24px;">⚠️ Testnet Disclaimer</h3>
+    <div class="warn-banner">
+      Testnet RAMA has no real-world value. The Pingaksha testnet may be reset or have its state cleared at any time. Do not use real keys or store anything of value here.
+    </div>
+
+  </div>
+
+  <div class="disclaimer">
+    Ramestta Pingaksha Testnet • Chain ID 1371 • Faucet v2 (2026-06-29) <br>
+    Powered by the Ramestta validator network.
+  </div>
+</div>
+
+<script>
+// Status loader
+async function loadStatus(){
+  try{
+    const r = await fetch('/status'); const j = await r.json();
+    document.getElementById('pool-bal').textContent = parseFloat(j.balance).toFixed(2) + ' RAMA';
+    document.getElementById('pool-amt').textContent = j.amount_per_claim;
+    document.getElementById('pool-cd').textContent = j.cooldown_hours + 'h per address & IP';
+    document.getElementById('net-faucet').textContent = j.faucet;
+    document.getElementById('copy-faucet').setAttribute('data-copy', j.faucet);
+  }catch(_){ document.getElementById('pool-bal').textContent = 'unavailable'; }
+}
+loadStatus();
+setInterval(loadStatus, 30000);
+
+// Copy buttons
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const val = btn.getAttribute('data-copy') || btn.previousElementSibling?.textContent || '';
+    try {
+      await navigator.clipboard.writeText(val);
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+    } catch (e) {}
+  });
+});
+
+// MetaMask add network
+document.getElementById('add-network').addEventListener('click', async () => {
+  if (!window.ethereum) { alert('No injected wallet detected. Install MetaMask first.'); return; }
+  try {
+    await window.ethereum.request({
+      method: 'wallet_addEthereumChain',
+      params: [{
+        chainId: '0x55b', // 1371
+        chainName: 'Ramestta Pingaksha Testnet',
+        nativeCurrency: { name: 'RAMA', symbol: 'RAMA', decimals: 18 },
+        rpcUrls: ['https://testnet.ramestta.com'],
+        blockExplorerUrls: ['https://pingaksha.ramascan.com']
+      }]
+    });
+  } catch (e) { alert('Failed: ' + e.message); }
+});
+
+// Claim form
+document.getElementById('claim-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('btn');
+  const st = document.getElementById('status');
+  const addr = document.getElementById('addr').value.trim();
+  btn.disabled = true; btn.textContent = 'Sending…';
+  st.className = 'status'; st.innerHTML = '';
+  try {
+    const r = await fetch('/claim', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ address: addr })
+    });
+    const j = await r.json();
+    if (j.ok) {
+      st.className = 'status show ok';
+      st.innerHTML = '✅ Sent <b>' + j.amount + '</b><br>'
+        + '<small style="color:var(--muted)">Tx: '
+        + '<a href="https://pingaksha.ramascan.com/tx/' + j.tx_hash + '" target="_blank" style="color:var(--accent);">'
+        + j.tx_hash.slice(0,20) + '…</a></small>';
+    } else if (r.status === 429) {
+      st.className = 'status show warn';
+      st.textContent = '⏱️ ' + j.error;
+    } else {
+      st.className = 'status show err';
+      st.textContent = '❌ ' + (j.error || 'Unknown error');
+    }
+  } catch (err) {
+    st.className = 'status show err';
+    st.textContent = '❌ Network error: ' + err.message;
+  }
+  btn.disabled = false;
+  btn.textContent = 'Send me RAMA';
+  loadStatus();
+});
+</script>
+</body></html>

@@ -1,0 +1,12 @@
+.env
+.env.*
+.faucet-credentials
+*.key
+*.pem
+claims.json
+node_modules/
+data/
+logs/
+*.log
+*.tmp
+.DS_Store
